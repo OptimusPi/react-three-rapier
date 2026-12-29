@@ -1,9 +1,9 @@
 import {
   CoefficientCombineRule,
   Collider,
+  Vector,
   World
-} from "@dimforge/rapier3d-compat";
-import { Vector } from "@dimforge/rapier3d-compat/math";
+} from "@pinkaphant/rapier3d-simd-compat";
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import React, { useEffect, useState } from "react";
 import {
@@ -21,6 +21,10 @@ import {
   interactionGroups,
   Physics,
   RigidBody,
+  RoundConeCollider,
+  RoundConvexHullCollider,
+  RoundCuboidCollider,
+  RoundCylinderCollider,
   useRapier
 } from "../src";
 import { createCollider } from "./test-utils";
@@ -329,14 +333,18 @@ describe("colliders", () => {
         );
       };
 
+      let resolveMount!: (res: TestSceneResult) => void;
+      const mountPromise = new Promise<TestSceneResult>((resolve) => {
+        resolveMount = resolve;
+      });
+      await ReactThreeTestRenderer.create(
+        <Physics paused>
+          <TestScene onMount={resolveMount} />
+        </Physics>
+      );
       const { world, step, setShowCollider, setShowRigidBody } =
-        await new Promise<TestSceneResult>((resolve) => {
-          ReactThreeTestRenderer.create(
-            <Physics paused>
-              <TestScene onMount={resolve} />
-            </Physics>
-          );
-        });
+        await mountPromise;
+      await ReactThreeTestRenderer.act(async () => {});
 
       expect(world.colliders.len()).to.equal(0);
 
@@ -371,6 +379,72 @@ describe("colliders", () => {
 
       expect(world.colliders.len()).to.equal(0);
       expect(world.bodies.len()).to.equal(0);
+    });
+  });
+
+  describe("round collider mass properties (Rapier 0.21 + Parry 0.31 border radius)", () => {
+    it("includes border radius in RoundCuboid, RoundCone, RoundCylinder, and RoundConvexHull mass", async () => {
+      let bodies: { cuboid?: number; cone?: number; cyl?: number; hull?: number } = {};
+      const cubeVerts = new Float32Array([
+        -1, -1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1,
+        -1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1
+      ]);
+
+      const Probe = ({ onDone }: { onDone: () => void }) => {
+        const { step } = useRapier();
+        const rCuboid = React.useRef<any>(null);
+        const rCone = React.useRef<any>(null);
+        const rCyl = React.useRef<any>(null);
+        const rHull = React.useRef<any>(null);
+
+        useEffect(() => {
+          step(1 / 60);
+          bodies = {
+            cuboid: rCuboid.current?.mass(),
+            cone: rCone.current?.mass(),
+            cyl: rCyl.current?.mass(),
+            hull: rHull.current?.mass()
+          };
+          onDone();
+        }, []);
+
+        return (
+          <group>
+            <RigidBody ref={rCuboid} colliders={false}>
+              <RoundCuboidCollider args={[1, 1, 1, 0.25]} density={1} />
+            </RigidBody>
+            <RigidBody ref={rCone} colliders={false}>
+              <RoundConeCollider args={[0.5, 0.5, 0.2]} density={1} />
+            </RigidBody>
+            <RigidBody ref={rCyl} colliders={false}>
+              <RoundCylinderCollider args={[0.5, 0.5, 0.2]} density={1} />
+            </RigidBody>
+            <RigidBody ref={rHull} colliders={false}>
+              <RoundConvexHullCollider args={[cubeVerts, 0.25]} density={1} />
+            </RigidBody>
+          </group>
+        );
+      };
+
+      let resolveDone!: () => void;
+      const donePromise = new Promise<void>((resolve) => {
+        resolveDone = resolve;
+      });
+      await ReactThreeTestRenderer.create(
+        <Physics paused>
+          <Probe onDone={resolveDone} />
+        </Physics>
+      );
+      await donePromise;
+      await ReactThreeTestRenderer.act(async () => {});
+
+      // Unrounded 2x2x2 cube has volume 8; with borderRadius=0.25 volume = 8 + 6*(4*0.25) + 12*(pi*0.25^2/4*2) + 4/3*pi*0.25^3 = 14.8508...
+      expect(bodies.cuboid).to.be.greaterThan(14.8);
+      expect(bodies.hull).to.approximately(bodies.cuboid!, 1e-4);
+      // Unrounded cone (h=1, r=0.5) has volume pi*0.25/3 = 0.2618; rounded must include 0.2 border
+      expect(bodies.cone).to.be.greaterThan(0.8);
+      // Unrounded cylinder (h=1, r=0.5) has volume pi*0.25 = 0.7854; rounded must include 0.2 border
+      expect(bodies.cyl).to.be.greaterThan(1.7);
     });
   });
 });

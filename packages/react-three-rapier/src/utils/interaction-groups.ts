@@ -1,4 +1,4 @@
-import { InteractionGroups } from "@dimforge/rapier3d-compat";
+import { InteractionGroups } from "@pinkaphant/rapier3d-simd-compat";
 
 /**
  * Calculates an InteractionGroup bitmask for use in the `collisionGroups` or `solverGroups`

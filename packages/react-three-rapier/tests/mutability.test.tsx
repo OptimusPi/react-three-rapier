@@ -1,7 +1,7 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { RefObject, useEffect, useRef, useState } from "react";
 import { describe, expect, it } from "vitest";
-import { Cuboid } from "@dimforge/rapier3d-compat";
+import { Cuboid } from "@pinkaphant/rapier3d-simd-compat";
 import {
   CuboidCollider,
   CuboidColliderProps,

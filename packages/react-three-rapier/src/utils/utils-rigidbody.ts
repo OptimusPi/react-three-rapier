@@ -1,4 +1,4 @@
-import { RigidBody, RigidBodyDesc } from "@dimforge/rapier3d-compat";
+import { RigidBody, RigidBodyDesc } from "@pinkaphant/rapier3d-simd-compat";
 import { useEffect, useMemo } from "react";
 import { Matrix4, Object3D, Vector3 } from "three";
 import { Boolean3Tuple, RigidBodyProps, Vector3Tuple } from "..";

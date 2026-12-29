@@ -1,4 +1,4 @@
-import type Rapier from "@dimforge/rapier3d-compat";
+import type Rapier from "@pinkaphant/rapier3d-simd-compat";
 import {
   Collider,
   ColliderHandle,
@@ -8,7 +8,7 @@ import {
   RigidBodyHandle,
   SolverFlags,
   World
-} from "@dimforge/rapier3d-compat";
+} from "@pinkaphant/rapier3d-simd-compat";
 import { useThree } from "@react-three/fiber";
 import React, {
   createContext,
@@ -267,7 +267,7 @@ const getCollisionPayloadFromSource = (
 });
 
 const importRapier = async () => {
-  let r = await import("@dimforge/rapier3d-compat");
+  let r = await import("@pinkaphant/rapier3d-simd-compat");
   await r.init();
   return r;
 };
@@ -325,8 +325,8 @@ export interface PhysicsProps {
   predictionDistance?: number;
 
   /**
-   * Minimum number of dynamic bodies in each active island
-   *
+   * Minimum number of dynamic bodies in each active island.
+   * @deprecated Removed in Rapier 0.21+; ignored when unsupported by the underlying Rapier runtime.
    * @defaultValue 128
    */
   minIslandSize?: number;
@@ -515,7 +515,13 @@ export const Physics: FC<PhysicsProps> = (props) => {
 
     worldProxy.integrationParameters.normalizedAllowedLinearError =
       allowedLinearError;
-    worldProxy.integrationParameters.minIslandSize = minIslandSize;
+    if ("minIslandSize" in worldProxy.integrationParameters) {
+      (
+        worldProxy.integrationParameters as unknown as {
+          minIslandSize: number;
+        }
+      ).minIslandSize = minIslandSize;
+    }
     worldProxy.integrationParameters.maxCcdSubsteps = maxCcdSubsteps;
     worldProxy.integrationParameters.normalizedPredictionDistance =
       predictionDistance;
@@ -594,12 +600,12 @@ export const Physics: FC<PhysicsProps> = (props) => {
       const clampedDelta = MathUtils.clamp(dt, 0, 0.5);
 
       const stepWorld = (delta: number) => {
+        world.timestep = delta;
+
         // Trigger beforeStep callbacks
         beforeStepCallbacks.forEach((callback) => {
           callback.current(world);
         });
-
-        world.timestep = delta;
 
         const hasHooks =
           filterContactPairHooks.size > 0 ||

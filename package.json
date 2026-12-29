@@ -2,12 +2,13 @@
   "name": "react-three-rapier",
   "version": "0.1.0",
   "main": "index.js",
-  "repository": "https://github.com/pmndrs/react-three-rapier",
+  "repository": "https://github.com/OptimusPi/react-three-rapier",
   "author": "Hugo Wiledal <hugo.wiledal@gmail.com>",
   "license": "MIT",
   "preconstruct": {
+    "distFilenameStrategy": "unscoped-package-name",
     "packages": [
-      "packages/*"
+      "packages/react-three-rapier"
     ]
   },
   "prettier": {
@@ -60,8 +61,7 @@
   },
   "private": true,
   "workspaces": [
-    "packages/*",
-    "demo"
+    "packages/react-three-rapier"
   ],
   "packageManager": "yarn@1.22.21+sha1.1959a18351b811cdeedbd484a8f86c3cc3bbaf72"
 }

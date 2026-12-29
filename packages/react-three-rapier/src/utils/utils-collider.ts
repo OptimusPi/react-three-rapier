@@ -4,10 +4,10 @@ import {
   ActiveEvents,
   RigidBody,
   World
-} from "@dimforge/rapier3d-compat";
+} from "@pinkaphant/rapier3d-simd-compat";
 import { useEffect, useMemo } from "react";
 import { BufferGeometry, Euler, Mesh, Object3D, Vector3 } from "three";
-import { mergeVertices } from "three-stdlib";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ColliderProps, RigidBodyProps } from "..";
 import {
   ColliderState,
@@ -24,6 +24,12 @@ import {
 import { ColliderShape, RigidBodyAutoCollider } from "../types";
 import { scaleVertices, vectorToTuple } from "./utils";
 
+const toFloat32Array = (arr: ArrayLike<number>): Float32Array =>
+  arr instanceof Float32Array ? arr : Float32Array.from(arr);
+
+const toUint32Array = (arr: ArrayLike<number>): Uint32Array =>
+  arr instanceof Uint32Array ? arr : Uint32Array.from(arr);
+
 export const scaleColliderArgs = (
   shape: ColliderShape,
   args: (number | ArrayLike<number> | { x: number; y: number; z: number })[],
@@ -34,20 +40,55 @@ export const scaleColliderArgs = (
   // Heightfield uses a vector
   if (shape === "heightfield") {
     const s = newArgs[3] as { x: number; y: number; z: number };
-    s.x *= scale.x;
-    s.x *= scale.y;
-    s.x *= scale.z;
+    newArgs[3] = {
+      x: s.x * scale.x,
+      y: s.y * scale.y,
+      z: s.z * scale.z
+    };
 
     return newArgs;
   }
 
-  // Trimesh and convex scale the vertices
-  if (shape === "trimesh" || shape === "convexHull") {
-    newArgs[0] = scaleVertices(newArgs[0] as ArrayLike<number>, scale);
+  // Trimesh, polyline, and convex shapes scale the vertices
+  if (
+    shape === "trimesh" ||
+    shape === "polyline" ||
+    shape === "convexMesh"
+  ) {
+    newArgs[0] = toFloat32Array(
+      scaleVertices(newArgs[0] as ArrayLike<number>, scale)
+    );
+    if (newArgs[1] != null) {
+      newArgs[1] = toUint32Array(newArgs[1] as ArrayLike<number>);
+    }
     return newArgs;
   }
 
-  // Prepfill with some extra
+  if (shape === "convexHull") {
+    newArgs[0] = toFloat32Array(
+      scaleVertices(newArgs[0] as ArrayLike<number>, scale)
+    );
+    return newArgs;
+  }
+
+  if (shape === "roundConvexHull") {
+    newArgs[0] = toFloat32Array(
+      scaleVertices(newArgs[0] as ArrayLike<number>, scale)
+    );
+    newArgs[1] = (newArgs[1] as number) * scale.x;
+    return newArgs;
+  }
+
+  if (shape === "roundConvexMesh") {
+    newArgs[0] = toFloat32Array(
+      scaleVertices(newArgs[0] as ArrayLike<number>, scale)
+    );
+    newArgs[1] = toUint32Array(newArgs[1] as ArrayLike<number>);
+    newArgs[2] = (newArgs[2] as number) * scale.x;
+    return newArgs;
+  }
+
+  // Primitive numeric shapes
   const scaleArray = [scale.x, scale.y, scale.z, scale.x, scale.x];
   return newArgs.map((arg, index) => scaleArray[index] * (arg as number));
 };
@@ -230,7 +271,13 @@ export const useUpdateColliderOptions = (
   useEffect(() => {
     const collider = getCollider();
     setColliderOptions(collider, props, states);
-  }, [...mutablePropsAsFlatArray, getCollider]);
+  }, [
+    ...mutablePropsAsFlatArray,
+    props.density,
+    props.mass,
+    props.massProperties,
+    getCollider
+  ]);
 };
 
 const isChildOfMeshCollider = (child: Mesh) => {

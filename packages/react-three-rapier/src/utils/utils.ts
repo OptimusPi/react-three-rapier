@@ -2,7 +2,7 @@ import { useRef } from "react";
 import {
   Quaternion as RapierQuaternion,
   Vector3 as RapierVector3
-} from "@dimforge/rapier3d-compat";
+} from "@pinkaphant/rapier3d-simd-compat";
 import { Euler, Quaternion, Vector3 } from "three";
 import { _euler, _quaternion, _vector3 } from "./shared-objects";
 import { RigidBodyTypeString, Vector3Tuple } from "../types";
@@ -31,10 +31,10 @@ export const rapierQuaternionToQuaternion = ({
 }: RapierQuaternion) => _quaternion.set(x, y, z, w);
 
 export const vector3ToRapierVector = (v: Vector3Like) => {
-  if (Array.isArray(v)) {
-    return new RapierVector3(v[0], v[1], v[2]);
-  } else if (typeof v === "number") {
+  if (typeof v === "number") {
     return new RapierVector3(v, v, v);
+  } else if (Array.isArray(v)) {
+    return new RapierVector3(v[0] ?? 0, v[1] ?? 0, v[2] ?? 0);
   } else {
     const threeVector3 = v as Vector3;
     return new RapierVector3(threeVector3.x, threeVector3.y, threeVector3.z);
@@ -45,7 +45,8 @@ export const quaternionToRapierQuaternion = (v: QuaternionLike) => {
   if (Array.isArray(v)) {
     return new RapierQuaternion(v[0], v[1], v[2], v[3]);
   } else {
-    return new RapierQuaternion(v.x, v.y, v.z, v.w);
+    const threeQuat = v as Quaternion;
+    return new RapierQuaternion(threeQuat.x, threeQuat.y, threeQuat.z, threeQuat.w);
   }
 };
 

@@ -6,7 +6,7 @@ import {
   RopeImpulseJoint,
   SphericalImpulseJoint,
   SpringImpulseJoint
-} from "@dimforge/rapier3d-compat";
+} from "@pinkaphant/rapier3d-simd-compat";
 import { RefObject, useRef } from "react";
 import {
   FixedJointParams,
@@ -24,7 +24,7 @@ import {
   quaternionToRapierQuaternion
 } from "../utils/utils";
 
-import type Rapier from "@dimforge/rapier3d-compat";
+import type Rapier from "@pinkaphant/rapier3d-simd-compat";
 import { useImperativeInstance } from "./use-imperative-instance";
 
 /**

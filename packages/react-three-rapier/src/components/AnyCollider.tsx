@@ -1,4 +1,4 @@
-import { Collider } from "@dimforge/rapier3d-compat";
+import { Collider } from "@pinkaphant/rapier3d-simd-compat";
 import React, {
   ForwardedRef,
   memo,
@@ -18,10 +18,13 @@ import {
   ColliderOptions,
   ConeArgs,
   ConvexHullArgs,
+  ConvexMeshArgs,
   CuboidArgs,
   CylinderArgs,
   HeightfieldArgs,
   RoundConeArgs,
+  RoundConvexHullArgs,
+  RoundConvexMeshArgs,
   RoundCuboidArgs,
   RoundCylinderArgs,
   TrimeshArgs
@@ -146,11 +149,11 @@ export type CuboidColliderProps = ColliderOptionsRequiredArgs<CuboidArgs>;
  * A cuboid collider shape
  * @category Colliders
  */
-export const CuboidCollider = React.forwardRef(
-  (props: CuboidColliderProps, ref: ForwardedRef<Collider>) => {
-    return <AnyCollider {...props} shape="cuboid" ref={ref} />;
-  }
-);
+export const CuboidCollider = (
+  props: CuboidColliderProps & { ref?: Ref<Collider> }
+) => {
+  return <AnyCollider {...props} shape="cuboid" />;
+};
 CuboidCollider.displayName = "CuboidCollider";
 
 export type RoundCuboidColliderProps =
@@ -160,11 +163,9 @@ export type RoundCuboidColliderProps =
  * A round cuboid collider shape
  * @category Colliders
  */
-export const RoundCuboidCollider = React.forwardRef(
-  (props: RoundCuboidColliderProps, ref: ForwardedRef<Collider>) => (
-    <AnyCollider {...props} shape="roundCuboid" ref={ref} />
-  )
-);
+export const RoundCuboidCollider = (
+  props: RoundCuboidColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="roundCuboid" />;
 RoundCuboidCollider.displayName = "RoundCuboidCollider";
 
 export type BallColliderProps = ColliderOptionsRequiredArgs<BallArgs>;
@@ -172,11 +173,9 @@ export type BallColliderProps = ColliderOptionsRequiredArgs<BallArgs>;
  * A ball collider shape
  * @category Colliders
  */
-export const BallCollider = React.forwardRef(
-  (props: BallColliderProps, ref: ForwardedRef<Collider>) => (
-    <AnyCollider {...props} shape="ball" ref={ref} />
-  )
-);
+export const BallCollider = (
+  props: BallColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="ball" />;
 BallCollider.displayName = "BallCollider";
 
 export type CapsuleColliderProps = ColliderOptionsRequiredArgs<CapsuleArgs>;
@@ -185,11 +184,9 @@ export type CapsuleColliderProps = ColliderOptionsRequiredArgs<CapsuleArgs>;
  * A capsule collider shape
  * @category Colliders
  */
-export const CapsuleCollider = React.forwardRef(
-  (props: CapsuleColliderProps, ref: ForwardedRef<Collider>) => (
-    <AnyCollider {...props} shape="capsule" ref={ref} />
-  )
-);
+export const CapsuleCollider = (
+  props: CapsuleColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="capsule" />;
 CapsuleCollider.displayName = "CapsuleCollider";
 
 export type HeightfieldColliderProps =
@@ -199,11 +196,9 @@ export type HeightfieldColliderProps =
  * A heightfield collider shape
  * @category Colliders
  */
-export const HeightfieldCollider = React.forwardRef(
-  (props: HeightfieldColliderProps, ref: ForwardedRef<Collider>) => (
-    <AnyCollider {...props} shape="heightfield" ref={ref} />
-  )
-);
+export const HeightfieldCollider = (
+  props: HeightfieldColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="heightfield" />;
 HeightfieldCollider.displayName = "HeightfieldCollider";
 
 export type TrimeshColliderProps = ColliderOptionsRequiredArgs<TrimeshArgs>;
@@ -211,11 +206,9 @@ export type TrimeshColliderProps = ColliderOptionsRequiredArgs<TrimeshArgs>;
  * A trimesh collider shape
  * @category Colliders
  */
-export const TrimeshCollider = React.forwardRef(
-  (props: TrimeshColliderProps, ref: ForwardedRef<Collider>) => (
-    <AnyCollider {...props} shape="trimesh" ref={ref} />
-  )
-);
+export const TrimeshCollider = (
+  props: TrimeshColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="trimesh" />;
 TrimeshCollider.displayName = "TrimeshCollider";
 
 export type ConeColliderProps = ColliderOptionsRequiredArgs<ConeArgs>;
@@ -224,24 +217,20 @@ export type ConeColliderProps = ColliderOptionsRequiredArgs<ConeArgs>;
  * A cone collider shape
  * @category Colliders
  */
-export const ConeCollider = React.forwardRef(
-  (props: ConeColliderProps, ref: ForwardedRef<Collider>) => (
-    <AnyCollider {...props} shape="cone" ref={ref} />
-  )
-);
+export const ConeCollider = (
+  props: ConeColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="cone" />;
 ConeCollider.displayName = "ConeCollider";
 
 export type RoundConeColliderProps = ColliderOptionsRequiredArgs<RoundConeArgs>;
 
 /**
- * A round cylinder collider shape
+ * A round cone collider shape
  * @category Colliders
  */
-export const RoundConeCollider = React.forwardRef(
-  (props: RoundConeColliderProps, ref: ForwardedRef<Collider>) => (
-    <AnyCollider {...props} shape="roundCone" ref={ref} />
-  )
-);
+export const RoundConeCollider = (
+  props: RoundConeColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="roundCone" />;
 RoundConeCollider.displayName = "RoundConeCollider";
 
 export type CylinderColliderProps = ColliderOptionsRequiredArgs<CylinderArgs>;
@@ -250,11 +239,9 @@ export type CylinderColliderProps = ColliderOptionsRequiredArgs<CylinderArgs>;
  * A cylinder collider shape
  * @category Colliders
  */
-export const CylinderCollider = React.forwardRef(
-  (props: CylinderColliderProps, ref: ForwardedRef<Collider>) => (
-    <AnyCollider {...props} shape="cylinder" ref={ref} />
-  )
-);
+export const CylinderCollider = (
+  props: CylinderColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="cylinder" />;
 CylinderCollider.displayName = "CylinderCollider";
 
 export type RoundCylinderColliderProps =
@@ -264,12 +251,10 @@ export type RoundCylinderColliderProps =
  * A round cylinder collider shape
  * @category Colliders
  */
-export const RoundCylinderCollider = React.forwardRef(
-  (props: RoundConeColliderProps, ref: ForwardedRef<Collider>) => (
-    <AnyCollider {...props} shape="roundCylinder" ref={ref} />
-  )
-);
-CylinderCollider.displayName = "RoundCylinderCollider";
+export const RoundCylinderCollider = (
+  props: RoundCylinderColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="roundCylinder" />;
+RoundCylinderCollider.displayName = "RoundCylinderCollider";
 
 export type ConvexHullColliderProps =
   ColliderOptionsRequiredArgs<ConvexHullArgs>;
@@ -278,9 +263,43 @@ export type ConvexHullColliderProps =
  * A convex hull collider shape
  * @category Colliders
  */
-export const ConvexHullCollider = React.forwardRef(
-  (props: ConvexHullColliderProps, ref: ForwardedRef<Collider>) => (
-    <AnyCollider {...props} shape="convexHull" ref={ref} />
-  )
-);
+export const ConvexHullCollider = (
+  props: ConvexHullColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="convexHull" />;
 ConvexHullCollider.displayName = "ConvexHullCollider";
+
+export type ConvexMeshColliderProps =
+  ColliderOptionsRequiredArgs<ConvexMeshArgs>;
+
+/**
+ * A convex mesh collider shape
+ * @category Colliders
+ */
+export const ConvexMeshCollider = (
+  props: ConvexMeshColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="convexMesh" />;
+ConvexMeshCollider.displayName = "ConvexMeshCollider";
+
+export type RoundConvexHullColliderProps =
+  ColliderOptionsRequiredArgs<RoundConvexHullArgs>;
+
+/**
+ * A round convex hull collider shape
+ * @category Colliders
+ */
+export const RoundConvexHullCollider = (
+  props: RoundConvexHullColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="roundConvexHull" />;
+RoundConvexHullCollider.displayName = "RoundConvexHullCollider";
+
+export type RoundConvexMeshColliderProps =
+  ColliderOptionsRequiredArgs<RoundConvexMeshArgs>;
+
+/**
+ * A round convex mesh collider shape
+ * @category Colliders
+ */
+export const RoundConvexMeshCollider = (
+  props: RoundConvexMeshColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="roundConvexMesh" />;
+RoundConvexMeshCollider.displayName = "RoundConvexMeshCollider";

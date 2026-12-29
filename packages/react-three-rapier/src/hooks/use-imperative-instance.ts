@@ -1,4 +1,4 @@
-import { DependencyList, useCallback, useEffect, useRef } from "react";
+import { DependencyList, useEffect, useMemo, useRef } from "react";
 
 /**
  * Initiate an instance and return a safe getter
@@ -8,24 +8,39 @@ export const useImperativeInstance = <InstanceType>(
   destroyFn: (instance: InstanceType) => void,
   dependencyList: DependencyList
 ) => {
-  const ref = useRef<InstanceType | undefined>(undefined);
+  const ref = useRef<{ instance?: InstanceType; token: object } | undefined>(
+    undefined
+  );
 
-  const getInstance = useCallback(() => {
-    if (!ref.current) {
-      ref.current = createFn();
-    }
+  // Create a fresh dependency token whenever dependencyList changes so that
+  // getInstance() during the next commit's effects sees the invalidated ref
+  // immediately instead of reading the stale instance before cleanup runs.
+  const depToken = useMemo(() => ({}), dependencyList);
 
-    return ref.current;
-  }, dependencyList);
+  const getInstance = useMemo(() => {
+    return () => {
+      if (!ref.current || ref.current.token !== depToken) {
+        if (ref.current?.instance) {
+          destroyFn(ref.current.instance);
+        }
+        ref.current = {
+          instance: createFn(),
+          token: depToken
+        };
+      }
+
+      return ref.current.instance!;
+    };
+  }, [depToken]);
 
   useEffect(() => {
-    // Save the destroy function and instance
     const instance = getInstance();
-    const destroy = () => destroyFn(instance);
 
     return () => {
-      destroy();
-      ref.current = undefined;
+      if (ref.current?.instance === instance) {
+        destroyFn(instance);
+        ref.current = undefined;
+      }
     };
   }, [getInstance]);
 

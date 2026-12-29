@@ -15,14 +15,15 @@
     "three-stdlib": "^2.35.12"
   },
   "devDependencies": {
-    "@react-three/drei": "10.0.1",
-    "@react-three/fiber": "9.0.4",
-    "@react-three/rapier": "2.2.0",
-    "@types/react": "19.0.8",
-    "@types/react-dom": "19.0.3",
-    "react": "19.0.0",
-    "react-dom": "19.0.0",
-    "three": "0.172.0"
+    "@react-three/drei": "11.0.0-alpha.8",
+    "@react-three/fiber": "10.0.0-beta.1",
+    "@pinkaphant/react-three-rapier": "2.2.1",
+    "@types/react": "^19.2.16",
+    "@types/react-dom": "^19.2.3",
+    "@types/three": "0.188.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "three": "0.188.0"
   },
   "repository": "https://github.com/pmndrs/react-three-rapier/tree/master/packages/react-three-rapier-addons"
 }

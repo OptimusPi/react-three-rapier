@@ -6,15 +6,16 @@ import {
   InteractionGroups,
   Collider as RapierCollider,
   RigidBody as RapierRigidBody,
-  TempContactManifold
-} from "@dimforge/rapier3d-compat";
-import { Rotation, Vector } from "@dimforge/rapier3d-compat/math";
+  Rotation,
+  TempContactManifold,
+  Vector
+} from "@pinkaphant/rapier3d-simd-compat";
 import { Quaternion, ThreeElements, Vector3 } from "@react-three/fiber";
 import { Object3D } from "three";
 import { ColliderProps } from ".";
 import { RigidBodyState } from "./components/Physics";
 
-export { CoefficientCombineRule as CoefficientCombineRule } from "@dimforge/rapier3d-compat";
+export { CoefficientCombineRule as CoefficientCombineRule } from "@pinkaphant/rapier3d-simd-compat";
 export { RapierCollider, RapierRigidBody };
 
 export type RefGetter<T> = RefObject<() => T | undefined>;
@@ -42,9 +43,14 @@ export type HeightfieldArgs = [
 ];
 export type TrimeshArgs = [
   vertices: ArrayLike<number>,
-  indices: ArrayLike<number>
+  indices: ArrayLike<number>,
+  flags?: number
 ];
-export type PolylineArgs = [vertices: Float32Array, indices: Uint32Array];
+export type PolylineArgs = [
+  vertices: Float32Array,
+  indices?: Uint32Array | null,
+  flags?: number
+];
 export type RoundCuboidArgs = [
   halfWidth: number,
   halfHeight: number,
@@ -69,7 +75,6 @@ export type ConvexMeshArgs = [
 ];
 export type RoundConvexHullArgs = [
   vertices: ArrayLike<number>,
-  indices: ArrayLike<number>,
   borderRadius: number
 ];
 export type RoundConvexMeshArgs = [

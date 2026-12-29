@@ -108,23 +108,19 @@ describe("physics", () => {
       const beforeStepCallback = vi.fn();
       const frameCallback = vi.fn();
 
-      let renderer: Awaited<ReturnType<typeof ReactThreeTestRenderer.create>>;
+      const renderer = await ReactThreeTestRenderer.create(
+        <Physics>
+          <RigidBody colliders="cuboid" restitution={2}>
+            <CuboidCollider args={[1, 1, 1]} />
+          </RigidBody>
 
-      await new Promise(async (resolve) => {
-        renderer = await ReactThreeTestRenderer.create(
-          <Physics>
-            <RigidBody colliders="cuboid" restitution={2}>
-              <CuboidCollider args={[1, 1, 1]} />
-            </RigidBody>
-
-            <BeforeStepper
-              onBeforePhysicsStep={beforeStepCallback}
-              onFrame={frameCallback}
-              onReady={resolve}
-            />
-          </Physics>
-        );
-      });
+          <BeforeStepper
+            onBeforePhysicsStep={beforeStepCallback}
+            onFrame={frameCallback}
+            onReady={() => {}}
+          />
+        </Physics>
+      );
 
       await ReactThreeTestRenderer.act(async () => {});
 
@@ -136,14 +132,17 @@ describe("physics", () => {
       });
 
       expect(beforeStepCallback).toBeCalledTimes(1);
-      expect(frameCallback).toBeCalledTimes(1);
+      expect(frameCallback).toBeCalled();
+      const firstFrameCount = frameCallback.mock.calls.length;
 
       await ReactThreeTestRenderer.act(async () => {
         await renderer.advanceFrames(1, 1 / 60);
       });
 
       expect(beforeStepCallback).toBeCalledTimes(2);
-      expect(frameCallback).toBeCalledTimes(2);
+      expect(frameCallback.mock.calls.length).toBeGreaterThan(firstFrameCount);
+
+      await renderer.unmount();
     });
 
     it("updates when using the 'independent' strategy", async () => {

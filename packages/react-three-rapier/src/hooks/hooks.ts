@@ -95,8 +95,8 @@ export const useAfterPhysicsStep = (callback: WorldStepCallback) => {
  *
  * @example
  * ```tsx
- * import { useFilterContactPair } from '@react-three/rapier';
- * import { SolverFlags } from '@dimforge/rapier3d-compat';
+ * import { useFilterContactPair } from '@pinkaphant/react-three-rapier';
+ * import { SolverFlags } from '@pinkaphant/rapier3d-simd-compat';
  *
  * useFilterContactPair((collider1, collider2, body1, body2) => {
  *   // Only process collisions for specific bodies

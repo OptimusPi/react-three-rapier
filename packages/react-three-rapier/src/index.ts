@@ -10,9 +10,14 @@ export type {
   CapsuleColliderProps,
   ConeColliderProps,
   ConvexHullColliderProps,
+  ConvexMeshColliderProps,
   CuboidColliderProps,
   HeightfieldColliderProps,
+  RoundConeColliderProps,
+  RoundConvexHullColliderProps,
+  RoundConvexMeshColliderProps,
   RoundCuboidColliderProps,
+  RoundCylinderColliderProps,
   TrimeshColliderProps,
   ColliderOptionsRequiredArgs
 } from "./components/AnyCollider";

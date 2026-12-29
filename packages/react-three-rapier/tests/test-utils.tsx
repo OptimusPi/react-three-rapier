@@ -1,4 +1,4 @@
-import { Collider } from "@dimforge/rapier3d-compat";
+import { Collider } from "@pinkaphant/rapier3d-simd-compat";
 import React, { useRef, useEffect, ReactNode } from "react";
 import {
   CuboidColliderProps,
@@ -43,17 +43,20 @@ export const TestCollider = ({
   return <CuboidCollider ref={ref} {...rest} />;
 };
 
-export const createCollider = (props: CuboidColliderProps) =>
-  new Promise<Collider>(
-    async (resolve) =>
-      await ReactThreeTestRenderer.act(async () => {
-        await ReactThreeTestRenderer.create(
-          <Physics>
-            <TestCollider {...props} ready={resolve} />
-          </Physics>
-        );
-      })
+export const createCollider = async (props: CuboidColliderProps) => {
+  let resolveReady!: (collider: Collider) => void;
+  const readyPromise = new Promise<Collider>((resolve) => {
+    resolveReady = resolve;
+  });
+  await ReactThreeTestRenderer.create(
+    <Physics>
+      <TestCollider {...props} ready={resolveReady} />
+    </Physics>
   );
+  const collider = await readyPromise;
+  await ReactThreeTestRenderer.act(async () => {});
+  return collider;
+};
 
 export const TestRigidBody = ({
   ready,
@@ -72,17 +75,20 @@ export const TestRigidBody = ({
   );
 };
 
-export const createRigidBody = (props: RigidBodyProps) =>
-  new Promise<RapierRigidBody>(
-    async (resolve) =>
-      await ReactThreeTestRenderer.act(async () => {
-        await ReactThreeTestRenderer.create(
-          <Physics>
-            <TestRigidBody {...props} ready={resolve} />
-          </Physics>
-        );
-      })
+export const createRigidBody = async (props: RigidBodyProps) => {
+  let resolveReady!: (rigidBody: RapierRigidBody) => void;
+  const readyPromise = new Promise<RapierRigidBody>((resolve) => {
+    resolveReady = resolve;
+  });
+  await ReactThreeTestRenderer.create(
+    <Physics>
+      <TestRigidBody {...props} ready={resolveReady} />
+    </Physics>
   );
+  const rb = await readyPromise;
+  await ReactThreeTestRenderer.act(async () => {});
+  return rb;
+};
 
 const Mounter = ({
   ready
@@ -99,14 +105,20 @@ const Mounter = ({
 };
 
 export const awaitReady = async (children: ReactNode) => {
-  const step = await new Promise<(num: number) => void>(async (resolve) => {
-    await ReactThreeTestRenderer.create(
-      <Physics paused>
-        {children}
-        <Mounter ready={resolve} />
-      </Physics>
-    );
+  let resolveReady!: (step: (num: number) => void) => void;
+  const readyPromise = new Promise<(num: number) => void>((resolve) => {
+    resolveReady = resolve;
   });
+
+  await ReactThreeTestRenderer.create(
+    <Physics paused>
+      {children}
+      <Mounter ready={resolveReady} />
+    </Physics>
+  );
+
+  const step = await readyPromise;
+  await ReactThreeTestRenderer.act(async () => {});
 
   return step;
 };
@@ -145,6 +157,9 @@ export const restoreConsoleError = () => {
 
 export const renderHookWithErrors = (hook: () => void) => {
   supressConsoleError();
-  renderHook(hook);
-  restoreConsoleError();
+  try {
+    renderHook(hook);
+  } finally {
+    restoreConsoleError();
+  }
 };

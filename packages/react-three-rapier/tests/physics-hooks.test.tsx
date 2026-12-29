@@ -6,13 +6,14 @@ import {
   RigidBody,
   CuboidCollider,
   useRapier,
+  useFixedJoint,
   useBeforePhysicsStep,
   useFilterContactPair,
   useFilterIntersectionPair,
   RapierRigidBody,
   RapierCollider
 } from "../src";
-import { SolverFlags, ActiveHooks } from "@dimforge/rapier3d-compat";
+import { SolverFlags, ActiveHooks } from "@pinkaphant/rapier3d-simd-compat";
 import { awaitReady } from "./test-utils";
 
 describe("physics hooks", () => {
@@ -330,6 +331,73 @@ describe("physics hooks", () => {
       });
 
       expect(filterHook).toHaveBeenCalled();
+    });
+  });
+
+  describe("breakaway impulse joints (forceImpulse / torqueImpulse / setEnabled)", () => {
+    it("exposes total step forceImpulse, torqueImpulse, and setEnabled(false) breakaway release on useFixedJoint", async () => {
+      let jointHandle: any = null;
+      let armBody: RapierRigidBody | null = null;
+
+      const CantileverRig = () => {
+        const anchorRef = useRef<RapierRigidBody>(null!);
+        const armRef = useRef<RapierRigidBody>(null!);
+        const joint = useFixedJoint(anchorRef, armRef, [
+          [0, 0, 0],
+          [0, 0, 0, 1],
+          [-0.5, 0, 0],
+          [0, 0, 0, 1]
+        ]);
+
+        useEffect(() => {
+          jointHandle = joint.current;
+          armBody = armRef.current;
+        });
+
+        return (
+          <>
+            <RigidBody ref={anchorRef} type="fixed" position={[0, 4, 0]}>
+              <CuboidCollider args={[0.1, 0.1, 0.1]} sensor />
+            </RigidBody>
+            <RigidBody ref={armRef} position={[0.5, 4, 0]} canSleep={false}>
+              <CuboidCollider args={[0.2, 0.2, 0.2]} mass={10} sensor />
+            </RigidBody>
+          </>
+        );
+      };
+
+      const dt = 1 / 60;
+      const step = await awaitReady(<CantileverRig />);
+
+      await ReactThreeTestRenderer.act(async () => {
+        for (let i = 0; i < 30; i++) {
+          step(dt);
+        }
+      });
+
+      expect(jointHandle).toBeTruthy();
+      expect(jointHandle.isEnabled()).toBe(true);
+
+      const fi = jointHandle.forceImpulse();
+      const ti = jointHandle.torqueImpulse();
+      const forceN = Math.hypot(fi.x, fi.y, fi.z) / dt;
+      const torqueNm = Math.hypot(ti.x, ti.y, ti.z) / dt;
+      expect(Math.abs(forceN - 98.1) / 98.1).toBeLessThan(0.03);
+      expect(Math.abs(torqueNm - 49.05) / 49.05).toBeLessThan(0.03);
+
+      const yBefore = armBody!.translation().y;
+      jointHandle.setEnabled(false);
+      expect(jointHandle.isEnabled()).toBe(false);
+      expect(jointHandle.forceImpulse()).toEqual({ x: 0, y: 0, z: 0 });
+      expect(jointHandle.torqueImpulse()).toEqual({ x: 0, y: 0, z: 0 });
+
+      await ReactThreeTestRenderer.act(async () => {
+        for (let i = 0; i < 15; i++) {
+          step(dt);
+        }
+      });
+
+      expect(armBody!.translation().y).toBeLessThan(yBefore - 0.1);
     });
   });
 });
