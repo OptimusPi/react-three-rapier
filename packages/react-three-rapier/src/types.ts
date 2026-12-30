@@ -69,6 +69,16 @@ export type RoundConeArgs = [
   radius: number,
   borderRadius: number
 ];
+export type TaperedCylinderArgs = [
+  halfHeight: number,
+  radiusBottom: number,
+  radiusTop: number
+];
+export type TaperedCapsuleArgs = [
+  halfHeight: number,
+  radiusBottom: number,
+  radiusTop: number
+];
 export type ConvexMeshArgs = [
   vertices: ArrayLike<number>,
   indices: ArrayLike<number>
@@ -104,6 +114,8 @@ export type ColliderShape =
   | "roundCylinder"
   | "cone"
   | "roundCone"
+  | "taperedCylinder"
+  | "taperedCapsule"
   | "convexMesh"
   | "roundConvexHull"
   | "roundConvexMesh";

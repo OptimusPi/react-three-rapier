@@ -18,6 +18,8 @@ export type {
   RoundConvexMeshColliderProps,
   RoundCuboidColliderProps,
   RoundCylinderColliderProps,
+  TaperedCapsuleColliderProps,
+  TaperedCylinderColliderProps,
   TrimeshColliderProps,
   ColliderOptionsRequiredArgs
 } from "./components/AnyCollider";

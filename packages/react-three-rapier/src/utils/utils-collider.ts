@@ -50,11 +50,7 @@ export const scaleColliderArgs = (
   }
 
   // Trimesh, polyline, and convex shapes scale the vertices
-  if (
-    shape === "trimesh" ||
-    shape === "polyline" ||
-    shape === "convexMesh"
-  ) {
+  if (shape === "trimesh" || shape === "polyline" || shape === "convexMesh") {
     newArgs[0] = toFloat32Array(
       scaleVertices(newArgs[0] as ArrayLike<number>, scale)
     );
@@ -86,6 +82,15 @@ export const scaleColliderArgs = (
     newArgs[1] = toUint32Array(newArgs[1] as ArrayLike<number>);
     newArgs[2] = (newArgs[2] as number) * scale.x;
     return newArgs;
+  }
+
+  if (shape === "taperedCylinder" || shape === "taperedCapsule") {
+    const rScale = 0.5 * (scale.x + scale.z);
+    return [
+      (newArgs[0] as number) * scale.y,
+      (newArgs[1] as number) * rScale,
+      (newArgs[2] as number) * rScale
+    ];
   }
 
   // Primitive numeric shapes

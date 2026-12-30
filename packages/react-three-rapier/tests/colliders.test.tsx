@@ -25,6 +25,8 @@ import {
   RoundConvexHullCollider,
   RoundCuboidCollider,
   RoundCylinderCollider,
+  TaperedCapsuleCollider,
+  TaperedCylinderCollider,
   useRapier
 } from "../src";
 import { createCollider } from "./test-utils";
@@ -384,10 +386,15 @@ describe("colliders", () => {
 
   describe("round collider mass properties (Rapier 0.21 + Parry 0.31 border radius)", () => {
     it("includes border radius in RoundCuboid, RoundCone, RoundCylinder, and RoundConvexHull mass", async () => {
-      let bodies: { cuboid?: number; cone?: number; cyl?: number; hull?: number } = {};
+      let bodies: {
+        cuboid?: number;
+        cone?: number;
+        cyl?: number;
+        hull?: number;
+      } = {};
       const cubeVerts = new Float32Array([
-        -1, -1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1,
-        -1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1
+        -1, -1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, 1, -1, 1, 1, 1,
+        1, -1, 1, 1
       ]);
 
       const Probe = ({ onDone }: { onDone: () => void }) => {
@@ -445,6 +452,67 @@ describe("colliders", () => {
       expect(bodies.cone).to.be.greaterThan(0.8);
       // Unrounded cylinder (h=1, r=0.5) has volume pi*0.25 = 0.7854; rounded must include 0.2 border
       expect(bodies.cyl).to.be.greaterThan(1.7);
+    });
+  });
+
+  describe("tapered colliders (TaperedCylinderCollider & TaperedCapsuleCollider)", () => {
+    it("mounts TaperedCapsuleCollider and TaperedCylinderCollider with exact closed-form mass and center of mass", async () => {
+      let result: {
+        wobbyMass?: number;
+        wobbyComY?: number;
+        frustumMass?: number;
+        frustumComY?: number;
+      } = {};
+
+      const Probe = ({ onDone }: { onDone: () => void }) => {
+        const { step } = useRapier();
+        const rWobby = React.useRef<any>(null);
+        const rFrustum = React.useRef<any>(null);
+
+        useEffect(() => {
+          step(1 / 60);
+          result = {
+            wobbyMass: rWobby.current?.mass(),
+            wobbyComY: rWobby.current?.localCom().y,
+            frustumMass: rFrustum.current?.mass(),
+            frustumComY: rFrustum.current?.localCom().y
+          };
+          onDone();
+        }, []);
+
+        return (
+          <group>
+            <RigidBody ref={rWobby} colliders={false}>
+              <TaperedCapsuleCollider
+                args={[0.5498 * 0.5, 0.389, 0.25]}
+                density={1}
+              />
+            </RigidBody>
+            <RigidBody ref={rFrustum} colliders={false}>
+              <TaperedCylinderCollider args={[0.5, 0.25, 0.5]} density={1} />
+            </RigidBody>
+          </group>
+        );
+      };
+
+      let resolveDone!: () => void;
+      const donePromise = new Promise<void>((resolve) => {
+        resolveDone = resolve;
+      });
+      await ReactThreeTestRenderer.create(
+        <Physics paused>
+          <Probe onDone={resolveDone} />
+        </Physics>
+      );
+      await donePromise;
+      await ReactThreeTestRenderer.act(async () => {});
+
+      expect(result.wobbyMass).to.approximately(0.34655557, 1e-5);
+      expect(result.wobbyComY).to.approximately(-0.1355377, 1e-5);
+      const exactFrustumV =
+        (Math.PI * 1.0 * (0.25 * 0.25 + 0.25 * 0.5 + 0.5 * 0.5)) / 3;
+      expect(result.frustumMass).to.approximately(exactFrustumV, 1e-5);
+      expect(result.frustumComY).to.approximately(3 / 28, 1e-5);
     });
   });
 });

@@ -27,6 +27,8 @@ import {
   RoundConvexMeshArgs,
   RoundCuboidArgs,
   RoundCylinderArgs,
+  TaperedCapsuleArgs,
+  TaperedCylinderArgs,
   TrimeshArgs
 } from "../types";
 import { vec3 } from "../utils/three-object-helpers";
@@ -255,6 +257,30 @@ export const RoundCylinderCollider = (
   props: RoundCylinderColliderProps & { ref?: Ref<Collider> }
 ) => <AnyCollider {...props} shape="roundCylinder" />;
 RoundCylinderCollider.displayName = "RoundCylinderCollider";
+
+export type TaperedCylinderColliderProps =
+  ColliderOptionsRequiredArgs<TaperedCylinderArgs>;
+
+/**
+ * A tapered cylinder (circular frustum) collider shape
+ * @category Colliders
+ */
+export const TaperedCylinderCollider = (
+  props: TaperedCylinderColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="taperedCylinder" />;
+TaperedCylinderCollider.displayName = "TaperedCylinderCollider";
+
+export type TaperedCapsuleColliderProps =
+  ColliderOptionsRequiredArgs<TaperedCapsuleArgs>;
+
+/**
+ * A tapered capsule collider shape
+ * @category Colliders
+ */
+export const TaperedCapsuleCollider = (
+  props: TaperedCapsuleColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="taperedCapsule" />;
+TaperedCapsuleCollider.displayName = "TaperedCapsuleCollider";
 
 export type ConvexHullColliderProps =
   ColliderOptionsRequiredArgs<ConvexHullArgs>;

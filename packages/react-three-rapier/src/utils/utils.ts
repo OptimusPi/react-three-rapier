@@ -46,7 +46,12 @@ export const quaternionToRapierQuaternion = (v: QuaternionLike) => {
     return new RapierQuaternion(v[0], v[1], v[2], v[3]);
   } else {
     const threeQuat = v as Quaternion;
-    return new RapierQuaternion(threeQuat.x, threeQuat.y, threeQuat.z, threeQuat.w);
+    return new RapierQuaternion(
+      threeQuat.x,
+      threeQuat.y,
+      threeQuat.z,
+      threeQuat.w
+    );
   }
 };
 
