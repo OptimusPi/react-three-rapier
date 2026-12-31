@@ -1,6 +1,7 @@
 import {
   CoefficientCombineRule,
   Collider,
+  ShapeType,
   Vector,
   World
 } from "@pinkaphant/rapier3d-simd-compat";
@@ -15,9 +16,12 @@ import {
   MockInstance,
   vi
 } from "vitest";
+import { Quaternion, Vector3 } from "three";
 import {
+  BallCollider,
   ConeCollider,
   CuboidCollider,
+  HalfSpaceCollider,
   interactionGroups,
   Physics,
   RigidBody,
@@ -513,6 +517,86 @@ describe("colliders", () => {
         (Math.PI * 1.0 * (0.25 * 0.25 + 0.25 * 0.5 + 0.5 * 0.5)) / 3;
       expect(result.frustumMass).to.approximately(exactFrustumV, 1e-5);
       expect(result.frustumComY).to.approximately(3 / 28, 1e-5);
+    });
+  });
+
+  describe("infinite half-space collider (HalfSpaceCollider)", () => {
+    it("mounts HalfSpaceCollider as ShapeType.HalfSpace, catches a falling ball, and respects negative-Y scale", async () => {
+      let result: {
+        shapeType?: ShapeType;
+        ballY?: number;
+        flippedNormalY?: number;
+      } = {};
+
+      const Probe = ({ onDone }: { onDone: () => void }) => {
+        const { step } = useRapier();
+        const rPlane = React.useRef<any>(null);
+        const rFlipped = React.useRef<any>(null);
+        const rBall = React.useRef<any>(null);
+
+        useEffect(() => {
+          for (let i = 0; i < 120; i++) step(1 / 60);
+          const flippedNormal = rFlipped.current?.shape.normal;
+          const flippedRot = rFlipped.current?.rotation();
+          const worldFlippedY =
+            flippedNormal && flippedRot
+              ? new Vector3(
+                  flippedNormal.x,
+                  flippedNormal.y,
+                  flippedNormal.z
+                )
+                  .applyQuaternion(
+                    new Quaternion(
+                      flippedRot.x,
+                      flippedRot.y,
+                      flippedRot.z,
+                      flippedRot.w
+                    )
+                  )
+                  .y
+              : undefined;
+          result = {
+            shapeType: rPlane.current?.shapeType(),
+            ballY: rBall.current?.translation().y,
+            flippedNormalY: worldFlippedY
+          };
+          onDone();
+        }, []);
+
+        return (
+          <group>
+            <RigidBody type="fixed" colliders={false}>
+              <HalfSpaceCollider ref={rPlane} />
+            </RigidBody>
+            <RigidBody type="fixed" colliders={false} position={[0, 100, 0]}>
+              <HalfSpaceCollider
+                ref={rFlipped}
+                args={[{ x: 0, y: 1, z: 0 }]}
+                scale={[2, -1, 3]}
+              />
+            </RigidBody>
+            <RigidBody ref={rBall} colliders={false} position={[10, 2, 10]}>
+              <BallCollider args={[0.5]} />
+            </RigidBody>
+          </group>
+        );
+      };
+
+      let resolveDone!: () => void;
+      const donePromise = new Promise<void>((resolve) => {
+        resolveDone = resolve;
+      });
+      await ReactThreeTestRenderer.create(
+        <Physics paused gravity={[0, -9.81, 0]}>
+          <Probe onDone={resolveDone} />
+        </Physics>
+      );
+      await donePromise;
+      await ReactThreeTestRenderer.act(async () => {});
+
+      expect(result.shapeType).to.equal(ShapeType.HalfSpace);
+      expect(result.ballY).to.approximately(0.5, 0.02);
+      expect(result.flippedNormalY).to.approximately(-1, 1e-6);
     });
   });
 });

@@ -12,15 +12,21 @@ export type {
   ConvexHullColliderProps,
   ConvexMeshColliderProps,
   CuboidColliderProps,
+  HalfSpaceColliderProps,
   HeightfieldColliderProps,
+  PolylineColliderProps,
   RoundConeColliderProps,
   RoundConvexHullColliderProps,
   RoundConvexMeshColliderProps,
   RoundCuboidColliderProps,
   RoundCylinderColliderProps,
+  RoundTriangleColliderProps,
+  SegmentColliderProps,
   TaperedCapsuleColliderProps,
   TaperedCylinderColliderProps,
+  TriangleColliderProps,
   TrimeshColliderProps,
+  VoxelsColliderProps,
   ColliderOptionsRequiredArgs
 } from "./components/AnyCollider";
 

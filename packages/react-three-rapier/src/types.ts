@@ -47,9 +47,28 @@ export type TrimeshArgs = [
   flags?: number
 ];
 export type PolylineArgs = [
-  vertices: Float32Array,
-  indices?: Uint32Array | null,
+  vertices: ArrayLike<number>,
+  indices?: ArrayLike<number> | null,
   flags?: number
+];
+export type SegmentArgs = [
+  a: { x: number; y: number; z: number },
+  b: { x: number; y: number; z: number }
+];
+export type TriangleArgs = [
+  a: { x: number; y: number; z: number },
+  b: { x: number; y: number; z: number },
+  c: { x: number; y: number; z: number }
+];
+export type RoundTriangleArgs = [
+  a: { x: number; y: number; z: number },
+  b: { x: number; y: number; z: number },
+  c: { x: number; y: number; z: number },
+  borderRadius: number
+];
+export type VoxelsArgs = [
+  centers: ArrayLike<number>,
+  voxelSize: { x: number; y: number; z: number }
 ];
 export type RoundCuboidArgs = [
   halfWidth: number,
@@ -79,6 +98,7 @@ export type TaperedCapsuleArgs = [
   radiusBottom: number,
   radiusTop: number
 ];
+export type HalfSpaceArgs = [normal?: { x: number; y: number; z: number }];
 export type ConvexMeshArgs = [
   vertices: ArrayLike<number>,
   indices: ArrayLike<number>
@@ -109,6 +129,10 @@ export type ColliderShape =
   | "convexHull"
   | "heightfield"
   | "polyline"
+  | "segment"
+  | "triangle"
+  | "roundTriangle"
+  | "voxels"
   | "roundCuboid"
   | "cylinder"
   | "roundCylinder"
@@ -116,6 +140,7 @@ export type ColliderShape =
   | "roundCone"
   | "taperedCylinder"
   | "taperedCapsule"
+  | "halfSpace"
   | "convexMesh"
   | "roundConvexHull"
   | "roundConvexMesh";

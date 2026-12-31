@@ -2,6 +2,7 @@ import {
   Collider,
   ColliderDesc,
   ActiveEvents,
+  HalfSpace,
   RigidBody,
   World
 } from "@pinkaphant/rapier3d-simd-compat";
@@ -93,6 +94,60 @@ export const scaleColliderArgs = (
     ];
   }
 
+  if (shape === "segment") {
+    const a = newArgs[0] as { x: number; y: number; z: number };
+    const b = newArgs[1] as { x: number; y: number; z: number };
+    return [
+      { x: a.x * scale.x, y: a.y * scale.y, z: a.z * scale.z },
+      { x: b.x * scale.x, y: b.y * scale.y, z: b.z * scale.z }
+    ];
+  }
+
+  if (shape === "triangle" || shape === "roundTriangle") {
+    const a = newArgs[0] as { x: number; y: number; z: number };
+    const b = newArgs[1] as { x: number; y: number; z: number };
+    const c = newArgs[2] as { x: number; y: number; z: number };
+    const scaled: (number | { x: number; y: number; z: number })[] = [
+      { x: a.x * scale.x, y: a.y * scale.y, z: a.z * scale.z },
+      { x: b.x * scale.x, y: b.y * scale.y, z: b.z * scale.z },
+      { x: c.x * scale.x, y: c.y * scale.y, z: c.z * scale.z }
+    ];
+    if (shape === "roundTriangle") {
+      scaled.push((newArgs[3] as number) * scale.x);
+    }
+    return scaled;
+  }
+
+  if (shape === "voxels") {
+    const centers =
+      newArgs[0] instanceof Int32Array
+        ? newArgs[0]
+        : toFloat32Array(newArgs[0] as ArrayLike<number>);
+    const vs = newArgs[1] as { x: number; y: number; z: number };
+    return [
+      centers,
+      { x: vs.x * scale.x, y: vs.y * scale.y, z: vs.z * scale.z }
+    ];
+  }
+
+  if (shape === "halfSpace") {
+    const raw = (newArgs[0] as
+      | { x: number; y: number; z: number }
+      | undefined) ?? { x: 0, y: 1, z: 0 };
+    const sx = Math.abs(scale.x) > 1e-8 ? scale.x : 1;
+    const sy = Math.abs(scale.y) > 1e-8 ? scale.y : 1;
+    const sz = Math.abs(scale.z) > 1e-8 ? scale.z : 1;
+    const nx = raw.x / sx;
+    const ny = raw.y / sy;
+    const nz = raw.z / sz;
+    const len = Math.hypot(nx, ny, nz);
+    return [
+      len > 1e-8
+        ? { x: nx / len, y: ny / len, z: nz / len }
+        : { x: 0, y: 1, z: 0 }
+    ];
+  }
+
   // Primitive numeric shapes
   const scaleArray = [scale.x, scale.y, scale.z, scale.x, scale.x];
   return newArgs.map((arg, index) => scaleArray[index] * (arg as number));
@@ -104,7 +159,18 @@ export const createColliderFromOptions = (
   scale: Vector3,
   getRigidBody?: () => RigidBody
 ) => {
-  const scaledArgs = scaleColliderArgs(options.shape!, options.args, scale);
+  const scaledArgs = scaleColliderArgs(
+    options.shape!,
+    options.args ?? [],
+    scale
+  );
+  if (options.shape === "halfSpace") {
+    const normal = scaledArgs[0] as { x: number; y: number; z: number };
+    return world.createCollider(
+      new ColliderDesc(new HalfSpace(normal)),
+      getRigidBody?.()
+    );
+  }
   // @ts-ignore
   const desc = ColliderDesc[options.shape!](...scaledArgs);
 

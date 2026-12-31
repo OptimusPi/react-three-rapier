@@ -21,15 +21,21 @@ import {
   ConvexMeshArgs,
   CuboidArgs,
   CylinderArgs,
+  HalfSpaceArgs,
   HeightfieldArgs,
+  PolylineArgs,
   RoundConeArgs,
   RoundConvexHullArgs,
   RoundConvexMeshArgs,
   RoundCuboidArgs,
   RoundCylinderArgs,
+  RoundTriangleArgs,
+  SegmentArgs,
   TaperedCapsuleArgs,
   TaperedCylinderArgs,
-  TrimeshArgs
+  TriangleArgs,
+  TrimeshArgs,
+  VoxelsArgs
 } from "../types";
 import { vec3 } from "../utils/three-object-helpers";
 import {
@@ -282,6 +288,23 @@ export const TaperedCapsuleCollider = (
 ) => <AnyCollider {...props} shape="taperedCapsule" />;
 TaperedCapsuleCollider.displayName = "TaperedCapsuleCollider";
 
+export type HalfSpaceColliderProps = Omit<
+  ColliderOptions<HalfSpaceArgs>,
+  "args"
+> & {
+  args?: HalfSpaceArgs;
+  children?: ReactNode;
+};
+
+/**
+ * An infinite half-space plane collider shape
+ * @category Colliders
+ */
+export const HalfSpaceCollider = (
+  props: HalfSpaceColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="halfSpace" />;
+HalfSpaceCollider.displayName = "HalfSpaceCollider";
+
 export type ConvexHullColliderProps =
   ColliderOptionsRequiredArgs<ConvexHullArgs>;
 
@@ -329,3 +352,59 @@ export const RoundConvexMeshCollider = (
   props: RoundConvexMeshColliderProps & { ref?: Ref<Collider> }
 ) => <AnyCollider {...props} shape="roundConvexMesh" />;
 RoundConvexMeshCollider.displayName = "RoundConvexMeshCollider";
+
+export type PolylineColliderProps = ColliderOptionsRequiredArgs<PolylineArgs>;
+
+/**
+ * A polyline collider shape
+ * @category Colliders
+ */
+export const PolylineCollider = (
+  props: PolylineColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="polyline" />;
+PolylineCollider.displayName = "PolylineCollider";
+
+export type SegmentColliderProps = ColliderOptionsRequiredArgs<SegmentArgs>;
+
+/**
+ * A line segment collider shape
+ * @category Colliders
+ */
+export const SegmentCollider = (
+  props: SegmentColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="segment" />;
+SegmentCollider.displayName = "SegmentCollider";
+
+export type TriangleColliderProps = ColliderOptionsRequiredArgs<TriangleArgs>;
+
+/**
+ * A triangle collider shape
+ * @category Colliders
+ */
+export const TriangleCollider = (
+  props: TriangleColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="triangle" />;
+TriangleCollider.displayName = "TriangleCollider";
+
+export type RoundTriangleColliderProps =
+  ColliderOptionsRequiredArgs<RoundTriangleArgs>;
+
+/**
+ * A round triangle collider shape
+ * @category Colliders
+ */
+export const RoundTriangleCollider = (
+  props: RoundTriangleColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="roundTriangle" />;
+RoundTriangleCollider.displayName = "RoundTriangleCollider";
+
+export type VoxelsColliderProps = ColliderOptionsRequiredArgs<VoxelsArgs>;
+
+/**
+ * A voxels collider shape
+ * @category Colliders
+ */
+export const VoxelsCollider = (
+  props: VoxelsColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="voxels" />;
+VoxelsCollider.displayName = "VoxelsCollider";
