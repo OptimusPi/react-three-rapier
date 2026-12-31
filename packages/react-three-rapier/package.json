@@ -1,6 +1,6 @@
 {
   "name": "@pinkaphant/react-three-rapier",
-  "version": "2.2.4",
+  "version": "2.2.5",
   "license": "MIT",
   "source": "src/index.ts",
   "main": "dist/react-three-rapier.cjs.js",
@@ -24,7 +24,7 @@
     "access": "public"
   },
   "devDependencies": {
-    "@pinkaphant/rapier3d-simd-compat": "0.21.3",
+    "@pinkaphant/rapier3d-simd-compat": "0.21.4",
     "@react-three/drei": "11.0.0-alpha.8",
     "@react-three/fiber": "10.0.0-beta.1",
     "@react-three/test-renderer": "10.0.0-beta.1",
@@ -36,7 +36,7 @@
     "three": "0.188.0"
   },
   "peerDependencies": {
-    "@pinkaphant/rapier3d-simd-compat": ">=0.21.3",
+    "@pinkaphant/rapier3d-simd-compat": ">=0.21.4",
     "@react-three/fiber": ">=9.0.4 || ^10.0.0-alpha.0 || ^10.0.0-beta.0",
     "react": "^19",
     "three": ">=0.185.0"
