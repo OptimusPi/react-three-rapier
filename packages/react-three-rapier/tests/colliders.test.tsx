@@ -24,14 +24,19 @@ import {
   HalfSpaceCollider,
   interactionGroups,
   Physics,
+  PolylineCollider,
   RigidBody,
   RoundConeCollider,
   RoundConvexHullCollider,
   RoundCuboidCollider,
   RoundCylinderCollider,
+  RoundTriangleCollider,
+  SegmentCollider,
   TaperedCapsuleCollider,
   TaperedCylinderCollider,
-  useRapier
+  TriangleCollider,
+  useRapier,
+  VoxelsCollider
 } from "../src";
 import { createCollider } from "./test-utils";
 
@@ -544,16 +549,14 @@ describe("colliders", () => {
                   flippedNormal.x,
                   flippedNormal.y,
                   flippedNormal.z
-                )
-                  .applyQuaternion(
-                    new Quaternion(
-                      flippedRot.x,
-                      flippedRot.y,
-                      flippedRot.z,
-                      flippedRot.w
-                    )
+                ).applyQuaternion(
+                  new Quaternion(
+                    flippedRot.x,
+                    flippedRot.y,
+                    flippedRot.z,
+                    flippedRot.w
                   )
-                  .y
+                ).y
               : undefined;
           result = {
             shapeType: rPlane.current?.shapeType(),
@@ -597,6 +600,121 @@ describe("colliders", () => {
       expect(result.shapeType).to.equal(ShapeType.HalfSpace);
       expect(result.ballY).to.approximately(0.5, 0.02);
       expect(result.flippedNormalY).to.approximately(-1, 1e-6);
+    });
+  });
+
+  describe("remaining Rapier ShapeType colliders (Segment, Polyline, Triangle, RoundTriangle, Voxels)", () => {
+    it("mounts all 5 colliders with matching ShapeTypes and real WASM physics contact", async () => {
+      let result: {
+        segType?: ShapeType;
+        polyType?: ShapeType;
+        triType?: ShapeType;
+        rTriType?: ShapeType;
+        voxType?: ShapeType;
+        ballOnTriY?: number;
+        ballOnVoxY?: number;
+      } = {};
+
+      const polyVerts = new Float32Array([0, 0, 0, 2, 0, 0, 2, 1, 0]);
+      const polyIdx = new Uint32Array([0, 1, 1, 2]);
+      const voxGrid = new Int32Array([0, 0, 0, 1, 0, 0]);
+
+      const Probe = ({ onDone }: { onDone: () => void }) => {
+        const { step } = useRapier();
+        const rSeg = React.useRef<any>(null);
+        const rPoly = React.useRef<any>(null);
+        const rTri = React.useRef<any>(null);
+        const rRTri = React.useRef<any>(null);
+        const rVox = React.useRef<any>(null);
+        const rBallTri = React.useRef<any>(null);
+        const rBallVox = React.useRef<any>(null);
+
+        useEffect(() => {
+          for (let i = 0; i < 120; i++) step(1 / 60);
+          result = {
+            segType: rSeg.current?.shapeType(),
+            polyType: rPoly.current?.shapeType(),
+            triType: rTri.current?.shapeType(),
+            rTriType: rRTri.current?.shapeType(),
+            voxType: rVox.current?.shapeType(),
+            ballOnTriY: rBallTri.current?.translation().y,
+            ballOnVoxY: rBallVox.current?.translation().y
+          };
+          onDone();
+        }, []);
+
+        return (
+          <group>
+            <RigidBody type="fixed" colliders={false} position={[-20, 0, 0]}>
+              <SegmentCollider
+                ref={rSeg}
+                args={[
+                  { x: 0, y: 0, z: 0 },
+                  { x: 2, y: 0, z: 0 }
+                ]}
+              />
+            </RigidBody>
+            <RigidBody type="fixed" colliders={false} position={[-10, 0, 0]}>
+              <PolylineCollider ref={rPoly} args={[polyVerts, polyIdx]} />
+            </RigidBody>
+            <RigidBody type="fixed" colliders={false} position={[0, 0, 0]}>
+              <TriangleCollider
+                ref={rTri}
+                args={[
+                  { x: -3, y: 0, z: -3 },
+                  { x: 3, y: 0, z: -3 },
+                  { x: 0, y: 0, z: 3 }
+                ]}
+              />
+            </RigidBody>
+            <RigidBody ref={rBallTri} colliders={false} position={[0, 2, 0]}>
+              <BallCollider args={[0.5]} />
+            </RigidBody>
+            <RigidBody type="fixed" colliders={false} position={[10, 0, 0]}>
+              <RoundTriangleCollider
+                ref={rRTri}
+                args={[
+                  { x: -1, y: 0, z: -1 },
+                  { x: 1, y: 0, z: -1 },
+                  { x: 0, y: 0, z: 1 },
+                  0.1
+                ]}
+              />
+            </RigidBody>
+            <RigidBody type="fixed" colliders={false} position={[20, 0, 0]}>
+              <VoxelsCollider
+                ref={rVox}
+                args={[voxGrid, { x: 1, y: 1, z: 1 }]}
+                scale={[2, 1, 2]}
+              />
+            </RigidBody>
+            <RigidBody ref={rBallVox} colliders={false} position={[21, 3, 1]}>
+              <BallCollider args={[0.5]} />
+            </RigidBody>
+          </group>
+        );
+      };
+
+      let resolveDone!: () => void;
+      const donePromise = new Promise<void>((resolve) => {
+        resolveDone = resolve;
+      });
+      await ReactThreeTestRenderer.create(
+        <Physics paused gravity={[0, -9.81, 0]}>
+          <Probe onDone={resolveDone} />
+        </Physics>
+      );
+      await donePromise;
+      await ReactThreeTestRenderer.act(async () => {});
+
+      expect(result.segType).to.equal(ShapeType.Segment);
+      expect(result.polyType).to.equal(ShapeType.Polyline);
+      expect(result.triType).to.equal(ShapeType.Triangle);
+      expect(result.rTriType).to.equal(ShapeType.RoundTriangle);
+      expect(result.voxType).to.equal(ShapeType.Voxels);
+      expect(result.ballOnTriY).to.approximately(0.5, 0.02);
+      // Voxel cell (0,0,0) scaled by [2,1,2] spans y in [0, 1] -> ball radius 0.5 rests at y = 1.5
+      expect(result.ballOnVoxY).to.approximately(1.5, 0.02);
     });
   });
 });
