@@ -88,9 +88,28 @@ export type RoundConeArgs = [
   radius: number,
   borderRadius: number
 ];
-export type RoundTaperedCylinderArgs = [halfHeight: number, radiusBottom: number, radiusTop: number, borderRadius: number];
-export type ScaledTaperedCapsuleArgs = [halfHeight: number, radiusBottom: number, radiusTop: number, scaleX: number, scaleY: number, scaleZ: number];
-export type ScaledTaperedCylinderArgs = [halfHeight: number, radiusBottom: number, radiusTop: number, scaleX: number, scaleY: number, scaleZ: number];
+export type RoundTaperedCylinderArgs = [
+  halfHeight: number,
+  radiusBottom: number,
+  radiusTop: number,
+  borderRadius: number
+];
+export type ScaledTaperedCapsuleArgs = [
+  halfHeight: number,
+  radiusBottom: number,
+  radiusTop: number,
+  scaleX: number,
+  scaleY: number,
+  scaleZ: number
+];
+export type ScaledTaperedCylinderArgs = [
+  halfHeight: number,
+  radiusBottom: number,
+  radiusTop: number,
+  scaleX: number,
+  scaleY: number,
+  scaleZ: number
+];
 export type EllipsoidArgs = [rx: number, ry: number, rz: number];
 export type TaperedCylinderArgs = [
   halfHeight: number,

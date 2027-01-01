@@ -540,8 +540,14 @@ describe("colliders", () => {
           friction={0.1}
           staticFriction={0.9}
         />
-        <ScaledTaperedCapsuleCollider ref={refs[2]} args={[1, 1, 0.5, 1, 2, 3]} />
-        <ScaledTaperedCylinderCollider ref={refs[3]} args={[1, 1, 0.5, 1, 2, 3]} />
+        <ScaledTaperedCapsuleCollider
+          ref={refs[2]}
+          args={[1, 1, 0.5, 1, 2, 3]}
+        />
+        <ScaledTaperedCylinderCollider
+          ref={refs[3]}
+          args={[1, 1, 0.5, 1, 2, 3]}
+        />
       </Physics>
     );
     try {

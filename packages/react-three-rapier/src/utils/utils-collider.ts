@@ -96,8 +96,10 @@ export const scaleColliderArgs = (
 
   if (shape === "roundTaperedCylinder") {
     const r = Math.abs(scale.x);
-    if (Math.abs(r - Math.abs(scale.y)) > 1e-6 * r ||
-        Math.abs(r - Math.abs(scale.z)) > 1e-6 * r) {
+    if (
+      Math.abs(r - Math.abs(scale.y)) > 1e-6 * r ||
+      Math.abs(r - Math.abs(scale.z)) > 1e-6 * r
+    ) {
       throw new RangeError("Rounded tapered cylinders require uniform scale");
     }
     if (scale.y < 0) [newArgs[1], newArgs[2]] = [newArgs[2], newArgs[1]];
