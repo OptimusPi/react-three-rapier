@@ -26,7 +26,7 @@
   "devDependencies": {
     "@pinkaphant/rapier3d-simd-compat": "^0.21.6",
     "@react-three/drei": "11.0.0-alpha.8",
-    "@react-three/fiber": "10.0.0-beta.1",
+    "@react-three/fiber": "10.0.0-canary.9806389",
     "@react-three/test-renderer": "10.0.0-beta.1",
     "@types/react": "^19.2.16",
     "@types/react-dom": "^19.2.3",
