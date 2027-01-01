@@ -33,6 +33,10 @@ import {
   SegmentArgs,
   TaperedCapsuleArgs,
   TaperedCylinderArgs,
+  RoundTaperedCylinderArgs,
+  ScaledTaperedCapsuleArgs,
+  ScaledTaperedCylinderArgs,
+  EllipsoidArgs,
   TriangleArgs,
   TrimeshArgs,
   VoxelsArgs
@@ -275,6 +279,30 @@ export const TaperedCylinderCollider = (
   props: TaperedCylinderColliderProps & { ref?: Ref<Collider> }
 ) => <AnyCollider {...props} shape="taperedCylinder" />;
 TaperedCylinderCollider.displayName = "TaperedCylinderCollider";
+
+export type RoundTaperedCylinderColliderProps = ColliderOptionsRequiredArgs<RoundTaperedCylinderArgs>;
+export const RoundTaperedCylinderCollider = (
+  props: RoundTaperedCylinderColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="roundTaperedCylinder" />;
+RoundTaperedCylinderCollider.displayName = "RoundTaperedCylinderCollider";
+
+export type ScaledTaperedCapsuleColliderProps = ColliderOptionsRequiredArgs<ScaledTaperedCapsuleArgs>;
+export const ScaledTaperedCapsuleCollider = (
+  props: ScaledTaperedCapsuleColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="scaledTaperedCapsule" />;
+ScaledTaperedCapsuleCollider.displayName = "ScaledTaperedCapsuleCollider";
+
+export type ScaledTaperedCylinderColliderProps = ColliderOptionsRequiredArgs<ScaledTaperedCylinderArgs>;
+export const ScaledTaperedCylinderCollider = (
+  props: ScaledTaperedCylinderColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="scaledTaperedCylinder" />;
+ScaledTaperedCylinderCollider.displayName = "ScaledTaperedCylinderCollider";
+
+export type EllipsoidColliderProps = ColliderOptionsRequiredArgs<EllipsoidArgs>;
+export const EllipsoidCollider = (
+  props: EllipsoidColliderProps & { ref?: Ref<Collider> }
+) => <AnyCollider {...props} shape="ellipsoid" />;
+EllipsoidCollider.displayName = "EllipsoidCollider";
 
 export type TaperedCapsuleColliderProps =
   ColliderOptionsRequiredArgs<TaperedCapsuleArgs>;

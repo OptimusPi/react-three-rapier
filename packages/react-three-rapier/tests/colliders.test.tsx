@@ -19,6 +19,10 @@ import {
 import { Quaternion, Vector3 } from "three";
 import {
   BallCollider,
+  EllipsoidCollider,
+  RoundTaperedCylinderCollider,
+  ScaledTaperedCapsuleCollider,
+  ScaledTaperedCylinderCollider,
   ConeCollider,
   CuboidCollider,
   HalfSpaceCollider,
@@ -523,6 +527,35 @@ describe("colliders", () => {
       expect(result.frustumMass).to.approximately(exactFrustumV, 1e-5);
       expect(result.frustumComY).to.approximately(3 / 28, 1e-5);
     });
+  });
+
+  it("preserves scaled and rounded geometry and independent static friction", async () => {
+    const refs = Array.from({ length: 4 }, () => React.createRef<Collider>());
+    const renderer = await ReactThreeTestRenderer.create(
+      <Physics paused>
+        <EllipsoidCollider ref={refs[0]} args={[0.5, 1, 1.5]} density={1} />
+        <RoundTaperedCylinderCollider
+          ref={refs[1]}
+          args={[1, 0.5, 0.25, 0.125]}
+          friction={0.1}
+          staticFriction={0.9}
+        />
+        <ScaledTaperedCapsuleCollider ref={refs[2]} args={[1, 1, 0.5, 1, 2, 3]} />
+        <ScaledTaperedCylinderCollider ref={refs[3]} args={[1, 1, 0.5, 1, 2, 3]} />
+      </Physics>
+    );
+    try {
+      await vi.waitFor(() => expect(refs[3].current).toBeTruthy());
+      const [egg, rounded, capsule, cylinder] = refs.map((ref) => ref.current!);
+      expect(egg.mass()).toBeCloseTo(Math.PI, 5);
+      expect(rounded.shapeType()).toBe(ShapeType.RoundTaperedCylinder);
+      expect(rounded.friction()).toBeCloseTo(0.1);
+      expect(rounded.staticFriction()).toBeCloseTo(0.9);
+      expect(capsule.shapeType()).toBe(ShapeType.ScaledTaperedCapsule);
+      expect(cylinder.shapeType()).toBe(ShapeType.ScaledTaperedCylinder);
+    } finally {
+      await renderer.unmount();
+    }
   });
 
   describe("infinite half-space collider (HalfSpaceCollider)", () => {

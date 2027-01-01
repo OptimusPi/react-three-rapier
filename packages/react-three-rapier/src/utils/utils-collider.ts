@@ -85,6 +85,25 @@ export const scaleColliderArgs = (
     return newArgs;
   }
 
+  if (shape === "scaledTaperedCylinder" || shape === "scaledTaperedCapsule") {
+    return [
+      ...newArgs.slice(0, 3),
+      (newArgs[3] as number) * scale.x,
+      (newArgs[4] as number) * scale.y,
+      (newArgs[5] as number) * scale.z
+    ];
+  }
+
+  if (shape === "roundTaperedCylinder") {
+    const r = Math.abs(scale.x);
+    if (Math.abs(r - Math.abs(scale.y)) > 1e-6 * r ||
+        Math.abs(r - Math.abs(scale.z)) > 1e-6 * r) {
+      throw new RangeError("Rounded tapered cylinders require uniform scale");
+    }
+    if (scale.y < 0) [newArgs[1], newArgs[2]] = [newArgs[2], newArgs[1]];
+    return newArgs.map((arg) => (arg as number) * r);
+  }
+
   if (shape === "taperedCylinder" || shape === "taperedCapsule") {
     const rScale = 0.5 * (scale.x + scale.z);
     return [
@@ -237,6 +256,9 @@ const mutableColliderOptions: MutableColliderOptions = {
   },
   solverGroups: (collider, value: number) => {
     collider.setSolverGroups(value);
+  },
+  staticFriction: (collider, value: number) => {
+    collider.setStaticFriction(value);
   },
   friction: (collider, value: number) => {
     collider.setFriction(value);

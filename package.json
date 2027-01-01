@@ -2,7 +2,10 @@
   "name": "react-three-rapier",
   "version": "0.1.0",
   "main": "index.js",
-  "repository": "https://github.com/OptimusPi/react-three-rapier",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OptimusPi/react-three-rapier.git"
+  },
   "author": "Hugo Wiledal <hugo.wiledal@gmail.com>",
   "license": "MIT",
   "preconstruct": {
@@ -28,7 +31,7 @@
     "@commitlint/cli": "17.1.2",
     "@commitlint/config-conventional": "17.1.0",
     "@manypkg/cli": "0.19.1",
-    "@pinkaphant/rapier3d-simd-compat": "^0.21.4",
+    "@pinkaphant/rapier3d-simd-compat": "^0.21.6",
     "@preconstruct/cli": "2.8.8",
     "@testing-library/dom": "10.4.0",
     "@testing-library/react": "16.2.0",

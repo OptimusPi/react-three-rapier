@@ -88,6 +88,10 @@ export type RoundConeArgs = [
   radius: number,
   borderRadius: number
 ];
+export type RoundTaperedCylinderArgs = [halfHeight: number, radiusBottom: number, radiusTop: number, borderRadius: number];
+export type ScaledTaperedCapsuleArgs = [halfHeight: number, radiusBottom: number, radiusTop: number, scaleX: number, scaleY: number, scaleZ: number];
+export type ScaledTaperedCylinderArgs = [halfHeight: number, radiusBottom: number, radiusTop: number, scaleX: number, scaleY: number, scaleZ: number];
+export type EllipsoidArgs = [rx: number, ry: number, rz: number];
 export type TaperedCylinderArgs = [
   halfHeight: number,
   radiusBottom: number,
@@ -138,6 +142,10 @@ export type ColliderShape =
   | "roundCylinder"
   | "cone"
   | "roundCone"
+  | "roundTaperedCylinder"
+  | "scaledTaperedCapsule"
+  | "scaledTaperedCylinder"
+  | "ellipsoid"
   | "taperedCylinder"
   | "taperedCapsule"
   | "halfSpace"
@@ -187,6 +195,7 @@ export interface ColliderOptions<ColliderArgs extends Array<unknown>> {
    * greater or equal to 1 implies a very strong friction. Values greater than 1 are allowed.
    */
   friction?: number;
+  staticFriction?: number;
 
   /**
    * What happens when two bodies meet. See https://rapier.rs/docs/user_guides/javascript/colliders#friction.
@@ -453,6 +462,7 @@ export interface RigidBodyOptions extends Omit<ColliderProps, "ref"> {
    * This does not affect any non-automatic child collider-components.
    */
   friction?: number;
+  staticFriction?: number;
 
   /**
    * Set the restitution (bounciness) of auto-generated colliders.
