@@ -1634,10 +1634,10 @@
     "@nodelib/fs.scandir" "2.1.5"
     fastq "^1.6.0"
 
-"@pinkaphant/rapier3d-simd-compat@^0.21.6":
-  version "0.21.6"
-  resolved "https://registry.yarnpkg.com/@pinkaphant/rapier3d-simd-compat/-/rapier3d-simd-compat-0.21.6.tgz#cb9ea2f21451356e54a3393a0892ea5f5166aa97"
-  integrity sha512-0jQS5DMuK0bp7j4Gwjd0QDQA5JxnORqA/zzKzQCHB8Y+WofRyLm6YxLg42IElkYwO6Howgj9fgrPCAI0GrD/xA==
+"@pinkaphant/rapier3d-simd-compat@^0.21.7":
+  version "0.21.7"
+  resolved "https://registry.yarnpkg.com/@pinkaphant/rapier3d-simd-compat/-/rapier3d-simd-compat-0.21.7.tgz#8cb9ddcb5944b5171d9c430b7f542ac22c25dd20"
+  integrity sha512-aw3yvcc1CQg/uUoXy0DzsMLBMhgftYMBf9B2O5+2VA2rl7yEtnfdsmeVvH2hvzadjoH2husq3JUvy5AUibrVMQ==
 
 "@pmndrs/scheduler@^0.3.1":
   version "0.3.1"
