@@ -7,9 +7,10 @@ import {
   SphericalImpulseJoint,
   SpringImpulseJoint
 } from "@pinkaphant/rapier3d-simd-compat";
-import { RefObject, useRef } from "react";
+import { RefObject, useEffect, useRef } from "react";
 import {
   FixedJointParams,
+  ImpulseJointOptions,
   PrismaticJointParams,
   RapierRigidBody,
   RevoluteJointParams,
@@ -33,10 +34,17 @@ import { useImperativeInstance } from "./use-imperative-instance";
 export const useImpulseJoint = <JointType extends ImpulseJoint>(
   body1: RefObject<RapierRigidBody>,
   body2: RefObject<RapierRigidBody>,
-  params: Rapier.JointData
+  params: Rapier.JointData,
+  options?: ImpulseJointOptions
 ) => {
-  const { world } = useRapier();
+  const { world, jointEvents } = useRapier();
   const jointRef = useRef<JointType | undefined>(undefined);
+  const onBreakRef = useRef(options?.onBreak);
+  onBreakRef.current = options?.onBreak;
+
+  const breakForce = options?.breakForce;
+  const breakTorque = options?.breakTorque;
+  const contactsEnabled = options?.contactsEnabled;
 
   useImperativeInstance(
     () => {
@@ -48,6 +56,19 @@ export const useImpulseJoint = <JointType extends ImpulseJoint>(
           true
         ) as JointType;
 
+        if (contactsEnabled !== undefined) {
+          newJoint.setContactsEnabled(contactsEnabled);
+        }
+        if (breakForce !== undefined) {
+          newJoint.setBreakForce(breakForce);
+        }
+        if (breakTorque !== undefined) {
+          newJoint.setBreakTorque(breakTorque);
+        }
+        jointEvents.set(newJoint.handle, (payload) => {
+          onBreakRef.current?.(payload);
+        });
+
         jointRef.current = newJoint;
 
         return newJoint;
@@ -55,6 +76,7 @@ export const useImpulseJoint = <JointType extends ImpulseJoint>(
     },
     (joint) => {
       if (joint) {
+        jointEvents.delete(joint.handle);
         jointRef.current = undefined;
         if (world.getImpulseJoint(joint.handle)) {
           world.removeImpulseJoint(joint, true);
@@ -63,6 +85,20 @@ export const useImpulseJoint = <JointType extends ImpulseJoint>(
     },
     []
   );
+
+  useEffect(() => {
+    const joint = jointRef.current;
+    if (!joint) return;
+    if (contactsEnabled !== undefined) {
+      joint.setContactsEnabled(contactsEnabled);
+    }
+    if (breakForce !== undefined) {
+      joint.setBreakForce(breakForce);
+    }
+    if (breakTorque !== undefined) {
+      joint.setBreakTorque(breakTorque);
+    }
+  }, [contactsEnabled, breakForce, breakTorque]);
 
   return jointRef;
 };
@@ -80,7 +116,8 @@ export const useFixedJoint: UseImpulseJoint<
 > = (
   body1,
   body2,
-  [body1Anchor, body1LocalFrame, body2Anchor, body2LocalFrame]
+  [body1Anchor, body1LocalFrame, body2Anchor, body2LocalFrame],
+  options
 ) => {
   const { rapier } = useRapier();
 
@@ -92,7 +129,8 @@ export const useFixedJoint: UseImpulseJoint<
       quaternionToRapierQuaternion(body1LocalFrame),
       vector3ToRapierVector(body2Anchor),
       quaternionToRapierQuaternion(body2LocalFrame)
-    )
+    ),
+    options
   );
 };
 
@@ -107,7 +145,7 @@ export const useFixedJoint: UseImpulseJoint<
 export const useSphericalJoint: UseImpulseJoint<
   SphericalJointParams,
   SphericalImpulseJoint
-> = (body1, body2, [body1Anchor, body2Anchor]) => {
+> = (body1, body2, [body1Anchor, body2Anchor], options) => {
   const { rapier } = useRapier();
 
   return useImpulseJoint<SphericalImpulseJoint>(
@@ -116,7 +154,8 @@ export const useSphericalJoint: UseImpulseJoint<
     rapier.JointData.spherical(
       vector3ToRapierVector(body1Anchor),
       vector3ToRapierVector(body2Anchor)
-    )
+    ),
+    options
   );
 };
 
@@ -130,7 +169,7 @@ export const useSphericalJoint: UseImpulseJoint<
 export const useRevoluteJoint: UseImpulseJoint<
   RevoluteJointParams,
   RevoluteImpulseJoint
-> = (body1, body2, [body1Anchor, body2Anchor, axis, limits]) => {
+> = (body1, body2, [body1Anchor, body2Anchor, axis, limits], options) => {
   const { rapier } = useRapier();
 
   const params = rapier.JointData.revolute(
@@ -144,7 +183,7 @@ export const useRevoluteJoint: UseImpulseJoint<
     params.limits = limits;
   }
 
-  return useImpulseJoint<RevoluteImpulseJoint>(body1, body2, params);
+  return useImpulseJoint<RevoluteImpulseJoint>(body1, body2, params, options);
 };
 
 /**
@@ -157,7 +196,7 @@ export const useRevoluteJoint: UseImpulseJoint<
 export const usePrismaticJoint: UseImpulseJoint<
   PrismaticJointParams,
   PrismaticImpulseJoint
-> = (body1, body2, [body1Anchor, body2Anchor, axis, limits]) => {
+> = (body1, body2, [body1Anchor, body2Anchor, axis, limits], options) => {
   const { rapier } = useRapier();
 
   const params = rapier.JointData.prismatic(
@@ -171,7 +210,7 @@ export const usePrismaticJoint: UseImpulseJoint<
     params.limits = limits;
   }
 
-  return useImpulseJoint<PrismaticImpulseJoint>(body1, body2, params);
+  return useImpulseJoint<PrismaticImpulseJoint>(body1, body2, params, options);
 };
 
 /**
@@ -181,7 +220,7 @@ export const usePrismaticJoint: UseImpulseJoint<
 export const useRopeJoint: UseImpulseJoint<
   RopeJointParams,
   RopeImpulseJoint
-> = (body1, body2, [body1Anchor, body2Anchor, length]) => {
+> = (body1, body2, [body1Anchor, body2Anchor, length], options) => {
   const { rapier } = useRapier();
 
   const vBody1Anchor = vector3ToRapierVector(body1Anchor);
@@ -189,7 +228,7 @@ export const useRopeJoint: UseImpulseJoint<
 
   const params = rapier.JointData.rope(length, vBody1Anchor, vBody2Anchor);
 
-  return useImpulseJoint<RopeImpulseJoint>(body1, body2, params);
+  return useImpulseJoint<RopeImpulseJoint>(body1, body2, params, options);
 };
 
 /**
@@ -202,7 +241,8 @@ export const useSpringJoint: UseImpulseJoint<
 > = (
   body1,
   body2,
-  [body1Anchor, body2Anchor, restLength, stiffness, damping]
+  [body1Anchor, body2Anchor, restLength, stiffness, damping],
+  options
 ) => {
   const { rapier } = useRapier();
 
@@ -217,5 +257,5 @@ export const useSpringJoint: UseImpulseJoint<
     vBody2Anchor
   );
 
-  return useImpulseJoint<SpringImpulseJoint>(body1, body2, params);
+  return useImpulseJoint<SpringImpulseJoint>(body1, body2, params, options);
 };

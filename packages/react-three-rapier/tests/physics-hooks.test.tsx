@@ -399,5 +399,75 @@ describe("physics hooks", () => {
 
       expect(armBody!.translation().y).toBeLessThan(yBefore - 0.1);
     });
+
+    it("breaks natively via breakForce/breakTorque options and fires onBreak with zero polling loop", async () => {
+      let jointHandle: any = null;
+      let armBody: RapierRigidBody | null = null;
+      const breakEvents: Array<{ forceImpulse: any; torqueImpulse: any }> = [];
+
+      const NativeBreakRig = () => {
+        const anchorRef = useRef<RapierRigidBody>(null!);
+        const armRef = useRef<RapierRigidBody>(null!);
+        const joint = useFixedJoint(
+          anchorRef,
+          armRef,
+          [
+            [0, 0, 0],
+            [0, 0, 0, 1],
+            [-0.5, 0, 0],
+            [0, 0, 0, 1]
+          ],
+          {
+            breakForce: 50,
+            contactsEnabled: false,
+            onBreak: (payload) => {
+              breakEvents.push({
+                forceImpulse: payload.forceImpulse,
+                torqueImpulse: payload.torqueImpulse
+              });
+            }
+          }
+        );
+
+        useEffect(() => {
+          jointHandle = joint.current;
+          armBody = armRef.current;
+        });
+
+        return (
+          <>
+            <RigidBody ref={anchorRef} type="fixed" position={[0, 4, 0]}>
+              <CuboidCollider args={[0.1, 0.1, 0.1]} sensor />
+            </RigidBody>
+            <RigidBody ref={armRef} position={[0.5, 4, 0]} canSleep={false}>
+              <CuboidCollider args={[0.2, 0.2, 0.2]} mass={10} sensor />
+            </RigidBody>
+          </>
+        );
+      };
+
+      const dt = 1 / 60;
+      const step = await awaitReady(<NativeBreakRig />);
+      const yBefore = armBody!.translation().y;
+
+      await ReactThreeTestRenderer.act(async () => {
+        for (let i = 0; i < 20; i++) {
+          step(dt);
+        }
+      });
+
+      expect(jointHandle).toBeTruthy();
+      expect(jointHandle.isBroken()).toBe(true);
+      expect(jointHandle.isEnabled()).toBe(false);
+      expect(breakEvents.length).toBe(1);
+      expect(
+        Math.hypot(
+          breakEvents[0].forceImpulse.x,
+          breakEvents[0].forceImpulse.y,
+          breakEvents[0].forceImpulse.z
+        ) / dt
+      ).toBeGreaterThan(50);
+      expect(armBody!.translation().y).toBeLessThan(yBefore - 0.1);
+    });
   });
 });

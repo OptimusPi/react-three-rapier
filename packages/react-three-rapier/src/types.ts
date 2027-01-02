@@ -602,10 +602,36 @@ export type SpringJointParams = [
   damping: number
 ];
 
+export interface ImpulseJointBreakPayload {
+  joint: ImpulseJoint;
+  forceImpulse: Vector3Object;
+  torqueImpulse: Vector3Object;
+}
+
+export interface ImpulseJointOptions {
+  /**
+   * Maximum linear force magnitude (N) before the joint automatically breaks.
+   */
+  breakForce?: number;
+  /**
+   * Maximum angular torque magnitude (N·m) before the joint automatically breaks.
+   */
+  breakTorque?: number;
+  /**
+   * Whether contacts are enabled between the two bodies linked by this joint.
+   */
+  contactsEnabled?: boolean;
+  /**
+   * Callback fired when the joint automatically breaks during a physics step.
+   */
+  onBreak?: (payload: ImpulseJointBreakPayload) => void;
+}
+
 export interface UseImpulseJoint<JointParams, JointType extends ImpulseJoint> {
   (
     body1: RefObject<RapierRigidBody>,
     body2: RefObject<RapierRigidBody>,
-    params: JointParams
+    params: JointParams,
+    options?: ImpulseJointOptions
   ): RefObject<JointType | undefined>;
 }

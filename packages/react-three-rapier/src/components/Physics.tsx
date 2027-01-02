@@ -26,6 +26,7 @@ import {
   CollisionEnterHandler,
   CollisionExitHandler,
   ContactForceHandler,
+  ImpulseJointBreakPayload,
   IntersectionEnterHandler,
   IntersectionExitHandler,
   RigidBodyAutoCollider,
@@ -125,6 +126,12 @@ export interface RapierContext {
    * @internal
    */
   colliderEvents: EventMap;
+
+  /**
+   * Impulse joint break event handlers keyed by joint handle
+   * @internal
+   */
+  jointEvents: Map<number, (payload: ImpulseJointBreakPayload) => void>;
 
   /**
    * Default options for rigid bodies and colliders
@@ -457,6 +464,9 @@ export const Physics: FC<PhysicsProps> = (props) => {
   const colliderStates = useConst<ColliderStateMap>(() => new Map());
   const rigidBodyEvents = useConst<EventMap>(() => new Map());
   const colliderEvents = useConst<EventMap>(() => new Map());
+  const jointEvents = useConst<
+    Map<number, (payload: ImpulseJointBreakPayload) => void>
+  >(() => new Map());
   const eventQueue = useConst(() => new EventQueue(false));
 
   const filterContactPairHooks = useConst<FilterContactPairCallbackSet>(
@@ -844,6 +854,18 @@ export const Physics: FC<PhysicsProps> = (props) => {
         });
       });
 
+      eventQueue.drainImpulseJointBreakEvents((event) => {
+        const onBreak = jointEvents.get(event.handle());
+        if (!onBreak) return;
+        const joint = world.getImpulseJoint(event.handle());
+        if (!joint) return;
+        onBreak({
+          joint,
+          forceImpulse: event.forceImpulse(),
+          torqueImpulse: event.torqueImpulse()
+        });
+      });
+
       world.forEachActiveRigidBody(() => {
         invalidate();
       });
@@ -866,6 +888,7 @@ export const Physics: FC<PhysicsProps> = (props) => {
       colliderStates,
       rigidBodyEvents,
       colliderEvents,
+      jointEvents,
       beforeStepCallbacks,
       afterStepCallbacks,
       isPaused: paused,
